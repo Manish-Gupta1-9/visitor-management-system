@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visitor Management System — Test Console</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">VMS</div>
+      <div>
+        <h1>Visitor Management System</h1>
+        <p>Live Backend Test Console (Auth • Visitors • Visits)</p>
+      </div>
+    </div>
+    <div class="status-group">
+      <span id="serverBadge" class="pill pill-muted">Checking Server...</span>
+      <span id="authBadge" class="pill pill-warn">Not Logged In</span>
+      <button id="logoutBtn" class="btn btn-ghost hidden" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top Config / API Base -->
+    <section class="card config-bar">
+      <div class="field-inline">
+        <label for="apiBaseInput">API Base URL</label>
+        <input id="apiBaseInput" type="text" placeholder="https://visitor-management-system-37sp.onrender.com" />
+      </div>
+      <div class="actions-inline">
+        <button id="checkServerBtn" class="btn btn-secondary" type="button">Test /check</button>
+        <button id="refreshAllBtn" class="btn btn-primary" type="button">Refresh Data</button>
+      </div>
+    </section>
+
+    <div class="grid-layout">
+      <!-- Left Column: Forms & Tabs -->
+      <div class="left-col">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="authTab" type="button">1. Auth</button>
+          <button class="tab-btn" data-tab="visitorsTab" type="button">2. Visitors</button>
+          <button class="tab-btn" data-tab="visitsTab" type="button">3. Visits (Check-In/Out)</button>
+        </div>
+
+        <!-- TAB 1: AUTH -->
+        <section id="authTab" class="tab-panel active">
+          <div class="card-grid-2">
+            <form id="registerForm" class="card">
+              <h2>Register User</h2>
+              <label>Name
+                <input name="name" type="text" placeholder="Mayank Rajpoot" required />
+              </label>
+              <label>Email
+                <input name="email" type="email" placeholder="mayank@example.com" required />
+              </label>
+              <label>Password (min 6 chars)
+                <input name="password" type="password" placeholder="123456" minlength="6" required />
+              </label>
+              <button class="btn btn-primary" type="submit">Register</button>
+            </form>
+
+            <form id="loginForm" class="card">
+              <h2>Login</h2>
+              <label>Email
+                <input name="email" type="email" placeholder="mayank@example.com" required />
+              </label>
+              <label>Password
+                <input name="password" type="password" placeholder="123456" required />
+              </label>
+              <button class="btn btn-primary" type="submit">Login & Save JWT</button>
+              <button id="profileBtn" class="btn btn-secondary" type="button">Get My Profile</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Logged-in Profile & JWT Token</h2>
+            </div>
+            <pre id="profileOutput" class="code-box">Not logged in yet. Register or Login to get a JWT token.</pre>
+          </div>
+        </section>
+
+        <!-- TAB 2: VISITORS -->
+        <section id="visitorsTab" class="tab-panel">
+          <form id="visitorForm" class="card">
+            <div class="card-header">
+              <h2 id="visitorFormTitle">Add New Visitor</h2>
+              <button id="cancelEditBtn" class="btn btn-ghost hidden" type="button">Cancel Edit</button>
+            </div>
+            <input type="hidden" name="visitorId" />
+            <div class="form-grid">
+              <label>Full Name
+                <input name="name" type="text" placeholder="Rahul Sharma" required />
+              </label>
+              <label>Phone
+                <input name="phone" type="text" placeholder="9876543210" required />
+              </label>
+              <label>Email
+                <input name="email" type="email" placeholder="rahul@example.com" required />
+              </label>
+              <label>Address
+                <input name="address" type="text" placeholder="Mathura, UP" required />
+              </label>
+            </div>
+            <button id="visitorSubmitBtn" class="btn btn-primary" type="submit">Add Visitor</button>
+          </form>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>All Visitors (<span id="visitorCount">0</span>)</h2>
+              <div class="search-row">
+                <input id="visitorSearchInput" type="text" placeholder="Search name, phone, email..." />
+                <button id="visitorSearchBtn" class="btn btn-secondary" type="button">Search</button>
+              </div>
+            </div>
+            <div id="visitorsList" class="list-stack">
+              <p class="empty-msg">Login first, then click Refresh Data or add a visitor.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: VISITS -->
+        <section id="visitsTab" class="tab-panel">
+          <form id="checkInForm" class="card">
+            <h2>Visitor Check-In</h2>
+            <div class="form-grid">
+              <label>Select Visitor
+                <select name="visitorId" id="visitVisitorSelect" required>
+                  <option value="">-- Select a visitor --</option>
+                </select>
+              </label>
+              <label>Person to Meet
+                <input name="personToMeet" type="text" placeholder="Dr. Verma / Manager" required />
+              </label>
+              <label class="full-span">Purpose of Visit
+                <input name="purpose" type="text" placeholder="Project Review / Meeting" required />
+              </label>
+            </div>
+            <button class="btn btn-primary" type="submit">Check In Visitor</button>
+          </form>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Currently Checked-In (Active Visits: <span id="activeVisitCount">0</span>)</h2>
+            </div>
+            <div id="activeVisitsList" class="list-stack">
+              <p class="empty-msg">No active visits loaded.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>All Visits History (<span id="allVisitCount">0</span>)</h2>
+            </div>
+            <div id="allVisitsList" class="list-stack">
+              <p class="empty-msg">No visit records loaded.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Live API Response Console -->
+      <aside class="right-col">
+        <div class="card sticky-console">
+          <div class="card-header">
+            <h2>Live API Response</h2>
+            <button id="clearLogBtn" class="btn btn-ghost" type="button">Clear</button>
+          </div>
+          <div id="lastRequestMeta" class="meta-line">Ready — click any action to inspect response</div>
+          <pre id="apiConsole" class="code-box tall">{ "info": "API responses will appear here" }</pre>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
